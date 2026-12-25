@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Christmas charades</title>
+<meta name="claude:search" content="A Christmas charades party game with 90 cards for all ages. Players open a wrapped present to see a secret word and an acting tip, then a timer runs while everyone guesses. Has card groups to turn on or off, a timer setting and optional two-team scoring. Red page with a large green gift box; similar to a charades card deck or word generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#b81f2d;--deep:#8c1220;--pine:#0f5a3c;--snow:#fff;--ink:#3a0a10;--gold:#ffd166}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--snow);font:500 17px/1.5 Grandstander,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:32px;line-height:1.05;font-weight:800}h2{font-size:26px;line-height:1.1;font-weight:800}
+button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.2;min-height:52px;padding:12px 20px;border:0;border-radius:14px;cursor:pointer;background:var(--gold);color:var(--ink)}
+button.alt{background:var(--deep);color:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:560px;margin:auto;padding:20px 16px 28px;display:grid;gap:14px}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px}
+#score{flex:none;text-align:right;font-weight:700;line-height:1.25}
+#stage{position:relative;height:clamp(300px,50vh,400px);display:grid;place-items:center}
+#gift{position:absolute;inset:0;width:100%;height:100%;padding:0;background:none}
+#gift svg{width:100%;height:100%;display:block}
+#card{position:absolute;inset:0;background:var(--snow);color:var(--ink);border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;box-shadow:0 10px 0 var(--deep)}
+#word{font-size:clamp(30px,9vw,46px);line-height:1.08;font-weight:800;color:var(--red);text-wrap:balance}
+#tip{max-width:34ch}#kind{color:var(--pine);font-weight:700}
+#clock{font-size:clamp(110px,34vw,170px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#msg{text-align:center;font-size:19px;min-height:2.9em;display:grid;place-items:center;text-wrap:balance}
+#acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#acts .wide{grid-column:1/-1}
+</style>
+<main>
+<header><h1>Christmas charades</h1><div id="score" aria-live="polite"></div></header>
+<div id="stage">
+<button id="gift" aria-label="Open the present to see your card"><svg viewBox="0 0 360 340" aria-hidden="true">
+<ellipse cx="180" cy="318" rx="160" ry="14" fill="#8c1220"/>
+<path d="M44 140h272v164a12 12 0 0 1-12 12H56a12 12 0 0 1-12-12z" fill="#0f5a3c"/>
+<path d="M250 140h66v164a12 12 0 0 1-12 12h-54z" fill="#0a4630"/>
+<g fill="#2f8a62"><circle cx="82" cy="188" r="7"/><circle cx="124" cy="222" r="7"/><circle cx="80" cy="258" r="7"/><circle cx="126" cy="290" r="7"/><circle cx="234" cy="190" r="7"/><circle cx="280" cy="222" r="7"/><circle cx="236" cy="256" r="7"/><circle cx="282" cy="288" r="7"/></g>
+<path d="M156 140h48v176h-48z" fill="#fff"/><path d="M190 140h14v176h-14z" fill="#f3cdd1"/>
+<rect x="30" y="98" width="300" height="52" rx="10" fill="#17714d"/><path d="M44 150h272v9H44z" fill="#083a27"/>
+<path d="M156 98h48v52h-48z" fill="#fff"/><path d="M190 98h14v52h-14z" fill="#f3cdd1"/>
+<path d="M178 92C150 20 70 6 66 48c-3 34 62 48 112 48z" fill="#fff"/><path d="M182 92C210 20 290 6 294 48c3 34-62 48-112 48z" fill="#fff"/>
+<path d="M172 88C146 46 96 32 94 52c-1 18 40 32 78 36z" fill="#eab4ba"/><path d="M188 88c26-42 76-56 78-36 1 18-40 32-78 36z" fill="#eab4ba"/>
+<rect x="160" y="70" width="40" height="34" rx="12" fill="#fff"/><path d="M186 70h2a12 12 0 0 1 12 12v10a12 12 0 0 1-12 12h-2z" fill="#f3cdd1"/>
+<g transform="rotate(-5 180 230)"><rect x="92" y="198" width="176" height="62" rx="12" fill="#ffd166"/><circle cx="108" cy="229" r="6" fill="#0f5a3c"/><text x="186" y="237" text-anchor="middle" font-family="Grandstander,Trebuchet MS,sans-serif" font-weight="800" font-size="23" fill="#3a0a10">Tap to open</text></g>
+</svg></button>
+<div id="card" hidden><p id="kind"></p><p id="word"></p><p id="tip"></p></div>
+<div id="clock" role="timer" hidden></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+<div id="acts"></div>
+</main>
+<style>
+#set{background:var(--pine);padding:28px 16px}#set>div,#how>div{max-width:560px;margin:auto;display:grid;gap:18px}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{cursor:pointer}
+.opts input{position:absolute;opacity:0}.opts span{display:grid;place-items:center;min-height:44px;padding:8px 14px;border-radius:12px;background:#0a4630;font-size:16px}
+.opts input:checked+span{background:#fff;color:#0a4630;font-weight:700}.opts input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+#how{background:var(--deep);padding:28px 16px 40px}ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:6px}
+summary{cursor:pointer;min-height:44px;font-weight:700;align-content:center}#all h3{margin:14px 0 4px;font-size:18px;color:var(--gold)}
+</style>
+<section id="set"><div><h2>Game setup</h2>
+<fieldset><legend>Cards in the deck</legend><div class="opts" id="groups"></div></fieldset>
+<fieldset><legend>Timer</legend><div class="opts" id="times"></div></fieldset>
+<fieldset><legend>Scoring</legend><div class="opts" id="modes"></div></fieldset>
+<button class="alt" id="reset">Shuffle and start over</button></div></section>
+<section id="how"><div><h2>How to play</h2>
+<ol><li>The actor opens the present and reads the card without showing anyone.</li><li>Start the timer. The word hides itself, so you can set the phone down.</li><li>Act it out: no talking, no sounds, no pointing at things in the room.</li><li>Everyone else shouts guesses. Close enough counts.</li></ol>
+<p>Handy signals: hold up fingers for the number of words, tug your ear for “sounds like”, tap your nose for “you got it”. Little ones can team up with a grown-up.</p>
+<details><summary>See all 90 cards (spoilers)</summary><div id="all"></div></details></div></section>
+<script>{
+const G=[["Easy picks",[
+["Santa Claus","Hold your big belly and shake with a silent ho ho ho."],
+["Snowman","Roll up three snowballs, then stand stiff with stick arms."],
+["Reindeer","Make antlers with your hands and prance."],
+["Christmas tree","Make a pointy top with your arms, then twinkle your fingers."],
+["Elf in the workshop","Point to your pointy ears, then hammer a toy."],
+["Candy cane","Bend over at the top like a hook, then lick a treat."],
+["Gingerbread man","Stand with arms and legs out stiff, then run away!"],
+["Toy soldier","March with straight legs and salute."],
+["Penguin on ice","Waddle with your arms at your sides, then slip."],
+["Snow angel","Sweep your arms and legs out and in."],
+["Jack-in-the-box","Turn a crank, crouch down, then pop up!"],
+["Waiting up for Santa","Yawn, peek out the window, and try to stay awake."],
+["Mrs. Claus","Tie on an apron, fix your bun, and hand Santa his hat."],
+["Nutcracker","Stand up tall and chomp your jaw open and shut."],
+["Ringing a big bell","Pull a heavy rope up and down with your whole body."],
+["Christmas stocking","Point to your foot, hang it up, then reach inside."],
+["Polar bear","Walk on all fours, shiver, and swipe a big paw."],
+["Melting snowman","Stand proud, then slowly droop into a puddle."],
+["Snowflake","Float, twirl, and land softly on the floor."],
+["Icicle","Hang down straight and stiff, then drip."],
+["Toy train","Chug your arms like wheels and go around in a circle."],
+["Teddy bear","Sit with your legs out and hold out your arms for a hug."]]],
+["Christmas doings",[
+["Wrapping a present","Fold the paper and get tape stuck to your fingers."],
+["Decorating the tree","Hang ornaments, then stretch up to place the star."],
+["Snowball fight","Scoop, pack, throw, duck!"],
+["Untangling the Christmas lights","Pull at the knots and get more and more wrapped up."],
+["Baking Christmas cookies","Stir, roll, cut out shapes, slide the tray in the oven."],
+["Ice skating","Glide, wobble, and try one fancy spin."],
+["Sledding down a hill","Climb up, sit down, hold on tight and lean."],
+["Santa stuck in the chimney","Squeeze in, wiggle, and hold your belly."],
+["Leaving cookies and milk for Santa","Pour a glass, set out a plate, tiptoe to bed."],
+["Opening a gift you don’t like","Rip it open, look horrified, then fake a big smile."],
+["Building a gingerbread house","Squeeze the icing, hold the walls, watch the roof slide off."],
+["Drinking cocoa that is too hot","Blow on it, sip, and fan your tongue."],
+["Shaking a present to guess what is inside","Hold it to your ear, shake it, and look puzzled."],
+["Caroling door to door","Knock, hold a songbook, and sing with no sound."],
+["Standing under the mistletoe","Look up, look shocked, and blow a kiss."],
+["Shoveling the driveway","Scoop, toss, and grab your sore back."],
+["Carrying home a Christmas tree","Chop it down, heave it on your shoulder, and stagger."],
+["Hanging lights on the roof","Climb a ladder, clip the lights, and wobble."],
+["Waiting in line to see Santa","Tap your foot, check the time, then get excited."],
+["The cat climbing the Christmas tree","Claw your way up, then ride it as it tips over."],
+["Peeking at the presents","Tiptoe, lift one corner of the paper, and look around."],
+["Stringing popcorn","Thread one, eat one, and poke your finger."],
+["Catching a snowflake on your tongue","Tip your head back and chase it around."],
+["Putting together a toy with no instructions","Turn the parts around, scratch your head, find one left over."]]],
+["The Nativity",[
+["Traveling to Bethlehem","Lead a donkey by the rope on a long, tired walk."],
+["No room at the inn","Knock on a door, then be the innkeeper shaking his head."],
+["Shepherds watching their sheep","Lean on your staff and count the flock."],
+["An angel visits the shepherds","Spread your wings, then drop down in fright."],
+["Following the star","Point up high, shade your eyes, and keep walking."],
+["Wise men bringing gifts","Put on a crown, kneel, and offer a box."],
+["Baby Jesus in the manger","Rock a baby, then lay him down gently in the hay."],
+["Gabriel visits Mary","Appear with wings, then kneel and look amazed."],
+["Animals in the stable","Be a cow, then a sheep, then a donkey."],
+["Shepherds hurrying to Bethlehem","Drop your staff, point to town, and run."]]],
+["Songs and movies",[
+["Rudolph the Red-Nosed Reindeer","Do antlers, then tap your glowing nose."],
+["Jingle Bells","Shake the bells, then drive a sleigh."],
+["Let It Snow","Wiggle your fingers down like falling flakes."],
+["The Little Drummer Boy","March along playing a drum."],
+["Silent Night","Finger to your lips, then sleep on your hands."],
+["The Twelve Days of Christmas","Hold up ten fingers, then two, and count down."],
+["Home Alone","Hands on your cheeks with a big silent scream."],
+["How the Grinch Stole Christmas","Sneak around, stuff everything in a sack, and grin."],
+["The Polar Express","Pull the train whistle and punch a ticket."],
+["A Charlie Brown Christmas","Hang one ornament on a tiny tree and watch it droop."],
+["Deck the Halls","Hang garland along every wall."],
+["Frosty the Snowman","Put on a magic hat, come to life, and dance."],
+["Santa Claus Is Comin’ to Town","Write a list, check it twice, and shake a finger."],
+["All I Want for Christmas Is My Two Front Teeth","Point to the gap in your teeth and make a wish."],
+["Joy to the World","Jump for joy, then draw a big globe."],
+["Winter Wonderland","Stroll arm in arm and gaze around in wonder."],
+["Up on the Housetop","Be a reindeer, pause, then slide down the chimney."],
+["Grandma Got Run Over by a Reindeer","Hobble with a cane, then get flattened."],
+["A Christmas Carol","Be a grump, then get scared by a ghost in chains."],
+["Elf","Pour syrup on spaghetti and be thrilled about it."],
+["It’s a Wonderful Life","Hear a bell, look up, and hug everyone."],
+["Rockin’ Around the Christmas Tree","Play air guitar while you circle a tree."]]],
+["Tricky ones",[
+["Ugly Christmas sweater","Pull it on, look down in horror, then model it proudly."],
+["White elephant gift exchange","Open a gift, love it, and have it stolen away."],
+["Regifting","Unwrap it, make a face, wrap it again, and hand it over."],
+["Last-minute shopping","Run with a cart, grab anything, and check your watch."],
+["Fruitcake","Lift a slice as heavy as a brick and try to chew."],
+["Taking the family Christmas card photo","Line everyone up, set the timer, run in, and blink."],
+["Burning the Christmas dinner","Open the oven, wave away smoke, and order a pizza."],
+["The naughty list","Unroll a long scroll, find your name, and gasp."],
+["A partridge in a pear tree","Flap little wings, then pick fruit and take a bite."],
+["No batteries on Christmas morning","Flip the switch, nothing happens, and search every drawer."],
+["Ebenezer Scrooge","Count your coins and wave everyone away."],
+["The North Pole","Shiver, plant a flag, and spin at the top of the world."]]]];
+const C=G.flatMap(([k,a],g)=>a.map(([w,t])=>({k,g,w,t}))),$=i=>document.getElementById(i),KEY="xmas-charades-1";
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({order:mix(C.keys()),used:[],cur:null,phase:"ready",groups:G.map((_,i)=>i),secs:90,mode:"all",pts:[0,0],team:0,end:0,left:0,got:false});
+let S=fresh(),tick,ac;
+try{const o=JSON.parse(localStorage.getItem(KEY));
+ if(o&&o.order.length===40){ // game saved with the first 40-card deck: move its cards to their new places
+  const old=[0,12,24,30],m=i=>{if(i==null)return i;const g=old.findLastIndex(x=>i>=x);return C.findIndex(c=>c.g===g)+i-old[g]};
+  const kept=o.order.map(m);Object.assign(o,{order:mix([...kept,...S.order.filter(i=>!kept.includes(i))]),used:o.used.map(m),cur:m(o.cur),groups:[...o.groups,4]})}
+ if(o&&o.order.length===C.length)S={...S,...o}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const pool=()=>S.order.filter(i=>!S.used.includes(i)&&S.groups.includes(C[i].g));
+const team=()=>S.mode==="teams"?["Team Holly","Team Ivy"][S.team]:"";
+const beep=()=>{try{[0,.22,.44].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[784,659,523][i];g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.32)})}catch{}try{navigator.vibrate?.(300)}catch{}};
+const A={
+ open(){if(!pool().length)return;S.cur=pool()[0];S.phase="look"},
+ swap(){S.order=S.order.filter(i=>i!==S.cur).concat(S.cur);S.cur=pool()[0]},
+ start(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}S.end=Date.now()+S.secs*1000;S.phase="act"},
+ peek(){S.left=S.end-Date.now();S.phase="peek"},
+ back(){S.end=Date.now()+S.left;S.phase="act"},
+ got(){S.got=true;S.pts[S.team]++;S.used.push(S.cur);S.phase="done"},
+ miss(){S.got=false;S.used.push(S.cur);S.phase="done"},
+ fix(){S.got=!S.got;S.pts[S.team]+=S.got?1:-1},
+ next(){S.cur=null;S.phase="ready";if(S.mode==="teams")S.team=1-S.team},
+ again(){const{groups,secs,mode}=S;S={...fresh(),groups,secs,mode}}};
+const B=(id,t,c="")=>`<button data-a="${id}" class="${c}">${t}</button>`;
+function draw(){
+ clearInterval(tick);const p=S.phase,c=C[S.cur],n=pool().length,show=["look","peek","done"].includes(p);
+ $("gift").hidden=p!=="ready"||!n;$("card").hidden=!(show||(p==="ready"&&!n));$("clock").hidden=p!=="act";
+ if(show){$("kind").textContent=c.k;$("word").textContent=c.w;$("tip").textContent=p==="done"?"":c.t}
+ else if(!n){$("kind").textContent="";$("word").textContent=S.groups.length?"That’s the whole deck!":"No cards picked";$("tip").textContent=S.groups.length?"Merry Christmas! Shuffle to play again.":"Choose at least one group of cards below."}
+ const T=S.mode==="teams";
+ $("score").innerHTML=(T?`Holly ${S.pts[0]}<br>Ivy ${S.pts[1]}`:`${S.pts[0]+S.pts[1]} guessed`)+`<br>${n} left`;
+ $("msg").textContent={ready:n?(T?team()+", pass the phone to your actor.":"Pass the phone to the next actor."):"",look:"Actor’s eyes only! Read it, then start.",act:"Act it out. No talking!",peek:"Actor’s eyes only! The clock is paused.",done:S.got?"You got it!":"Not this time. That was the card."}[p];
+ $("acts").innerHTML={ready:n||!S.groups.length?"":B("again","Shuffle and play again","wide"),look:B("start",S.secs?"Start the timer":"Hide it and start","wide")+B("swap","Give me a different card","wide alt"),act:B("got","They got it!","wide")+B("peek","Peek at card","alt")+B("miss","Give up","alt"),peek:B("back","Back to acting","wide"),done:B("next","Next turn","wide")+B("fix",S.got?"Oops, we missed it":"Actually, we got it","wide alt")}[p];
+ if(p==="act"){const f=()=>{if(!S.secs){$("clock").textContent="Go!";return}const l=Math.ceil((S.end-Date.now())/1000);$("clock").textContent=Math.max(0,l);if(l<=0){beep();A.miss();draw();$("msg").textContent="Time’s up! That was the card."}};f();if(S.secs&&S.phase==="act")tick=setInterval(f,200)}
+ save()}
+const opt=(box,type,list,on,set)=>{$(box).innerHTML=list.map(([v,t])=>`<label><input type="${type}" name="${box}" id="${box}-${v}" value="${v}" ${on(v)?"checked":""}><span>${t}</span></label>`).join("");$(box).onchange=e=>{set(e.target);draw()}};
+opt("groups","checkbox",G.map(([k,a],i)=>[i,`${k} (${a.length})`]),v=>S.groups.includes(v),e=>{const v=+e.value;S.groups=e.checked?[...S.groups,v]:S.groups.filter(x=>x!==v)});
+opt("times","radio",[[60,"60 seconds"],[90,"90 seconds"],[120,"2 minutes"],[0,"No timer"]],v=>S.secs===v,e=>{S.secs=+e.value;if(S.phase==="act")S.end=Date.now()+S.secs*1000;S.left=S.secs*1000});
+opt("modes","radio",[["all","Everyone together"],["teams","Two teams"]],v=>S.mode===v,e=>{S.mode=e.value});
+const run=a=>{A[a]();draw()};
+$("gift").onclick=()=>run("open");$("acts").onclick=e=>{const b=e.target.closest("button");if(b)run(b.dataset.a)};
+$("reset").onclick=()=>{run("again");scrollTo({top:0})};
+$("all").innerHTML=G.map(([k,a])=>`<h3>${k}</h3><ul>${a.map(x=>`<li>${x[0]}</li>`).join("")}</ul>`).join("");
+draw();
+}</script></body></html>
