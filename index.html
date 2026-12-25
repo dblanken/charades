@@ -57,12 +57,13 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0 0 8px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{cursor:pointer}
 .opts input{position:absolute;opacity:0}.opts span{display:grid;place-items:center;min-height:44px;padding:8px 14px;border-radius:12px;background:#0a4630;font-size:16px}
 .opts input:checked+span{background:#fff;color:#0a4630;font-weight:700}.opts input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.note{margin-top:8px;font-size:15px}
 #how{background:var(--deep);padding:28px 16px 40px}ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:6px}
 summary{cursor:pointer;min-height:44px;font-weight:700;align-content:center}#all h3{margin:14px 0 4px;font-size:18px;color:var(--gold)}
 </style>
 <section id="set"><div><h2>Game setup</h2>
 <fieldset><legend>Cards in the deck</legend><div class="opts" id="groups"></div></fieldset>
-<fieldset><legend>Timer</legend><div class="opts" id="times"></div></fieldset>
+<fieldset><legend>Timer</legend><div class="opts" id="times"></div><p class="note">Turn the volume up and silent mode off to hear the alarm.</p></fieldset>
 <fieldset><legend>Scoring</legend><div class="opts" id="modes"></div></fieldset>
 <button class="alt" id="reset">Shuffle and start over</button></div></section>
 <section id="how"><div><h2>How to play</h2>
@@ -177,11 +178,25 @@ try{const o=JSON.parse(localStorage.getItem(KEY));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const pool=()=>S.order.filter(i=>!S.used.includes(i)&&S.groups.includes(C[i].g));
 const team=()=>S.mode==="teams"?["Team Holly","Team Ivy"][S.team]:"";
-const beep=()=>{try{[0,.22,.44].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[784,659,523][i];g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.32)})}catch{}try{navigator.vibrate?.(300)}catch{}};
+// Sound: browsers only allow audio after a tap, so every tap makes sure it is awake.
+let ring,ticked;
+const wakeAudio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume().catch(()=>{})}catch{}};
+const note=(out,type,hz,at,len,vol)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz;g.gain.setValueAtTime(vol,at);g.gain.setValueAtTime(vol,at+len*.7);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g).connect(out);o.start(at);o.stop(at+len)};
+const tock=()=>{try{note(ac.destination,"triangle",1000,ac.currentTime,.07,.35)}catch{}};
+const hush=()=>{try{ring?.disconnect();navigator.vibrate?.(0)}catch{}ring=null};
+const alarm=()=>{hush();try{ring=ac.createGain();ring.connect(ac.destination);const t=ac.currentTime+.05;for(let b=0;b<4;b++)for(let k=0;k<6;k++)note(ring,"square",k%2?1175:1568,t+b*.9+k*.1,.1,.6)}catch{}try{navigator.vibrate?.([500,300,500,300,500,300,500])}catch{}};
+// Keep the screen on during a turn, where the browser allows it.
+let lock,asking=false;
+const inTurn=()=>S.phase==="act"||S.phase==="peek";
+const awake=async()=>{
+ if(!inTurn()){lock?.release().catch(()=>{});lock=null;return}
+ if(asking||(lock&&!lock.released)||document.hidden||!navigator.wakeLock)return;
+ asking=true;try{lock=await navigator.wakeLock.request("screen")}catch{}asking=false;
+ if(!inTurn())awake()};
 const A={
  open(){if(!pool().length)return;S.cur=pool()[0];S.phase="look"},
  swap(){S.order=S.order.filter(i=>i!==S.cur).concat(S.cur);S.cur=pool()[0]},
- start(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}S.end=Date.now()+S.secs*1000;S.phase="act"},
+ start(){S.end=Date.now()+S.secs*1000;S.phase="act"},
  peek(){S.left=S.end-Date.now();S.phase="peek"},
  back(){S.end=Date.now()+S.left;S.phase="act"},
  got(){S.got=true;S.pts[S.team]++;S.used.push(S.cur);S.phase="done"},
@@ -199,13 +214,14 @@ function draw(){
  $("score").innerHTML=(T?`Holly ${S.pts[0]}<br>Ivy ${S.pts[1]}`:`${S.pts[0]+S.pts[1]} guessed`)+`<br>${n} left`;
  $("msg").textContent={ready:n?(T?team()+", pass the phone to your actor.":"Pass the phone to the next actor."):"",look:"Actor’s eyes only! Read it, then start.",act:"Act it out. No talking!",peek:"Actor’s eyes only! The clock is paused.",done:S.got?"You got it!":"Not this time. That was the card."}[p];
  $("acts").innerHTML={ready:n||!S.groups.length?"":B("again","Shuffle and play again","wide"),look:B("start",S.secs?"Start the timer":"Hide it and start","wide")+B("swap","Give me a different card","wide alt"),act:B("got","They got it!","wide")+B("peek","Peek at card","alt")+B("miss","Give up","alt"),peek:B("back","Back to acting","wide"),done:B("next","Next turn","wide")+B("fix",S.got?"Oops, we missed it":"Actually, we got it","wide alt")}[p];
- if(p==="act"){const f=()=>{if(!S.secs){$("clock").textContent="Go!";return}const l=Math.ceil((S.end-Date.now())/1000);$("clock").textContent=Math.max(0,l);if(l<=0){beep();A.miss();draw();$("msg").textContent="Time’s up! That was the card."}};f();if(S.secs&&S.phase==="act")tick=setInterval(f,200)}
- save()}
+ if(p==="act"){const f=()=>{if(!S.secs){$("clock").textContent="Go!";return}const l=Math.ceil((S.end-Date.now())/1000);$("clock").textContent=Math.max(0,l);if(l>0&&l<=10&&l!==ticked){ticked=l;tock()}if(l<=0){alarm();A.miss();draw();$("msg").textContent="Time’s up! That was the card."}};f();if(S.secs&&S.phase==="act")tick=setInterval(f,200)}
+ awake();save()}
 const opt=(box,type,list,on,set)=>{$(box).innerHTML=list.map(([v,t])=>`<label><input type="${type}" name="${box}" id="${box}-${v}" value="${v}" ${on(v)?"checked":""}><span>${t}</span></label>`).join("");$(box).onchange=e=>{set(e.target);draw()}};
 opt("groups","checkbox",G.map(([k,a],i)=>[i,`${k} (${a.length})`]),v=>S.groups.includes(v),e=>{const v=+e.value;S.groups=e.checked?[...S.groups,v]:S.groups.filter(x=>x!==v)});
 opt("times","radio",[[60,"60 seconds"],[90,"90 seconds"],[120,"2 minutes"],[0,"No timer"]],v=>S.secs===v,e=>{S.secs=+e.value;if(S.phase==="act")S.end=Date.now()+S.secs*1000;S.left=S.secs*1000});
 opt("modes","radio",[["all","Everyone together"],["teams","Two teams"]],v=>S.mode===v,e=>{S.mode=e.value});
-const run=a=>{A[a]();draw()};
+const run=a=>{hush();ticked=0;A[a]();draw()};
+addEventListener("click",wakeAudio,true);document.addEventListener("visibilitychange",()=>{if(!document.hidden){wakeAudio();awake()}});
 $("gift").onclick=()=>run("open");$("acts").onclick=e=>{const b=e.target.closest("button");if(b)run(b.dataset.a)};
 $("reset").onclick=()=>{run("again");scrollTo({top:0})};
 $("all").innerHTML=G.map(([k,a])=>`<h3>${k}</h3><ul>${a.map(x=>`<li>${x[0]}</li>`).join("")}</ul>`).join("");
